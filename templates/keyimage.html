@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Key image · Pricoin Explorer{% endblock %}
+{% block content %}
+
+<header class="page-head">
+  <div>
+    <span class="kicker">Key image</span>
+    <h1 class="mono break">{{ ki }}</h1>
+  </div>
+</header>
+
+<section class="card-block">
+  {% if row %}
+  <p><span class="pill ki">spent</span> Recorded at block #{{ row.block_height }}, input {{ row.input_index }} of tx <a href="{{ url_for('tx', txid=row.txid) }}" class="mono">{{ row.txid | short(14) }}</a>.</p>
+  <table class="kv">
+    <tr><th>Block</th><td><a href="{{ url_for('block', ident=block.height) }}">#{{ block.height }}</a> · {{ block.time | time }}</td></tr>
+    <tr><th>Tx version</th><td>{{ tx.version }}</td></tr>
+    <tr><th>Ring size</th><td>{{ tx.ring_size or '—' }}</td></tr>
+  </table>
+  <p class="mute">A key image marks one ring-CT input as spent without revealing which ring member was the real spend. Once recorded on-chain, no future tx can produce the same key image.</p>
+  {% else %}
+  <p><span class="pill">unseen</span> This key image isn't in any indexed block. It's either not yet broadcast, in the mempool, or simply not a valid Pricoin key image.</p>
+  {% endif %}
+</section>
+
+{% endblock %}

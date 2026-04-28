@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Network stats · Pricoin Explorer{% endblock %}
+{% block content %}
+
+<header class="page-head"><div><span class="kicker">Network</span><h1>Stats</h1></div></header>
+
+<section class="stats-row">
+  <div class="stat">
+    <div class="stat-num">{{ stats.tip_height if stats.tip_height is not none else '—' }}</div>
+    <div class="stat-label">Tip height</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">{{ stats.tip_difficulty | difficulty }}</div>
+    <div class="stat-label">Difficulty</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">{{ ki_total }}</div>
+    <div class="stat-label">Key images recorded</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">{{ v4_outputs }}</div>
+    <div class="stat-label">CT outputs</div>
+  </div>
+</section>
+
+<section class="card-block">
+  <h2>Transaction mix</h2>
+  <table class="kv">
+    <tr><th>Coinbase txs</th><td>{{ coinbase_count }}</td></tr>
+    <tr><th>v4 confidential txs</th><td>{{ v4_count }}</td></tr>
+  </table>
+</section>
+
+<section class="card-block">
+  <h2>Ring-size distribution</h2>
+  {% if ring_dist %}
+  <table class="data">
+    <thead><tr><th>Ring size</th><th>Tx count</th></tr></thead>
+    <tbody>
+      {% for r in ring_dist %}
+      <tr><td>{{ r.ring_size }}</td><td>{{ r.n }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="mute">No ring-CT spends indexed yet.</p>
+  {% endif %}
+</section>
+
+<section class="card-block">
+  <h2>Indexer</h2>
+  <table class="kv">
+    <tr><th>Last run</th><td>{{ stats.indexer_last_run | time if stats.indexer_last_run else 'never' }} <span class="mute">{{ stats.indexer_last_run | age if stats.indexer_last_run else '' }}</span></td></tr>
+    <tr><th>Tip block hash</th><td class="mono break">{{ stats.tip_hash or '—' }}</td></tr>
+  </table>
+</section>
+
+{% endblock %}

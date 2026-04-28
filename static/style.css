@@ -1,0 +1,262 @@
+/* Pricoin Explorer — light theme matching pricoin.org */
+
+:root {
+  --bg:        #fdfcf9;
+  --bg-alt:    #f5f3ee;
+  --bg-card:   #ffffff;
+  --text:      #1a1a1a;
+  --text-soft: #5a5a5a;
+  --text-mute: #888;
+  --accent:    #6b4ba8;
+  --accent-d:  #4f348a;
+  --accent-s:  #f1ebfa;
+  --border:    #e6e2d8;
+  --border-strong: #c8c2b3;
+  --code-bg:   #f4f1ea;
+  --code-tx:   #2a2a2a;
+  --pill-bg:   #ece8df;
+  --pill-tx:   #555;
+
+  --maxw: 1140px;
+  --pad-x: clamp(16px, 3vw, 28px);
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+a:hover { color: var(--accent-d); border-bottom-color: var(--accent); }
+
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; color: var(--code-tx); }
+
+.container { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--pad-x); }
+.mute { color: var(--text-mute); }
+.small { font-size: 0.85em; }
+.break { word-break: break-all; }
+
+/* ---------- Topbar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(253, 252, 249, 0.95);
+  backdrop-filter: saturate(140%) blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 56px;
+}
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 700; font-size: 17px; color: var(--text);
+  border-bottom: none;
+}
+.brand:hover { color: var(--accent); }
+.brand-mark { width: 32px; height: 32px; border-radius: 50%; }
+.topnav { display: flex; gap: 4px; }
+.topnav a {
+  padding: 7px 12px; font-size: 14px; color: var(--text-soft);
+  border-bottom: none; border-radius: 6px;
+}
+.topnav a:hover { color: var(--accent-d); background: var(--accent-s); }
+
+/* Search bar inside topbar */
+.searchbar {
+  display: flex; gap: 8px; padding: 12px 0 16px;
+}
+.searchbar input[type="search"] {
+  flex: 1;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-family: var(--font-mono);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text);
+}
+.searchbar input[type="search"]:focus {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-s);
+}
+.searchbar button {
+  padding: 10px 18px; font-weight: 600; font-size: 14px;
+  background: var(--accent); color: #fff; border: 1px solid var(--accent);
+  border-radius: 8px; cursor: pointer;
+}
+.searchbar button:hover { background: var(--accent-d); border-color: var(--accent-d); }
+
+main { padding: 20px 0 60px; min-height: 70vh; }
+
+/* ---------- Hero / page heads ---------- */
+.hero-mini { padding: 16px 0 32px; }
+.hero-mini h1 {
+  font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+  margin: 0 0 10px; letter-spacing: -0.02em;
+}
+.hero-mini .lede {
+  color: var(--text-soft); max-width: 640px; margin: 0;
+}
+
+.page-head {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  flex-wrap: wrap; gap: 16px;
+  padding: 8px 0 24px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+.page-head h1 {
+  font-size: clamp(1.3rem, 2.8vw, 1.7rem);
+  margin: 4px 0 0; letter-spacing: -0.01em;
+}
+.kicker {
+  display: inline-block;
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--accent-d); font-weight: 600;
+}
+.page-nav { display: flex; gap: 14px; font-size: 14px; }
+
+/* ---------- Stats row ---------- */
+.stats-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px; margin: 0 0 32px;
+}
+.stat {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px 18px;
+}
+.stat-num {
+  font-size: 1.5rem; font-weight: 700; color: var(--accent-d);
+  letter-spacing: -0.02em; margin-bottom: 2px;
+}
+.stat-num.small { font-size: 1.1rem; }
+.stat-label {
+  font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-mute); font-weight: 500;
+}
+
+/* ---------- Card blocks ---------- */
+.card-block {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 20px 22px; margin-bottom: 24px;
+}
+.card-block h2 {
+  font-size: 1.05rem; font-weight: 600; margin: 0 0 14px;
+  letter-spacing: -0.005em;
+}
+.card-header {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 14px;
+}
+.card-header h2 { margin: 0; }
+.card-header .more { font-size: 13px; }
+
+/* ---------- Tables ---------- */
+table { border-collapse: collapse; width: 100%; }
+table.data, table.kv {
+  font-size: 13.5px;
+}
+table.data thead th {
+  text-align: left; padding: 9px 12px;
+  border-bottom: 2px solid var(--border-strong);
+  font-weight: 600; color: var(--text-soft);
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em;
+}
+table.data tbody td {
+  padding: 9px 12px; border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+table.data tbody tr:hover td { background: var(--bg-alt); }
+table.data.compact thead th { padding: 6px 10px; font-size: 11px; }
+table.data.compact tbody td { padding: 6px 10px; }
+
+table.kv th {
+  text-align: left; padding: 8px 14px 8px 0; vertical-align: top;
+  color: var(--text-mute); font-weight: 500; width: 180px;
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em;
+}
+table.kv td {
+  padding: 8px 0; vertical-align: top;
+}
+table.kv tr + tr th, table.kv tr + tr td { border-top: 1px solid var(--border); }
+table.kv.compact th, table.kv.compact td { padding: 4px 10px 4px 0; }
+
+/* ---------- Pills ---------- */
+.pill {
+  display: inline-block;
+  padding: 2px 9px;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.04em; text-transform: uppercase;
+  background: var(--pill-bg); color: var(--pill-tx);
+  border-radius: 999px;
+  vertical-align: middle;
+}
+.pill.coinbase { background: #fff3d9; color: #8a6118; }
+.pill.ct       { background: var(--accent-s); color: var(--accent-d); }
+.pill.ki       { background: #ffe5e5; color: #aa3333; }
+.pill.ring-size { background: var(--accent-s); color: var(--accent-d); }
+
+/* ---------- Ring listings (tx page) ---------- */
+.rings { display: flex; flex-direction: column; gap: 14px; }
+.ring {
+  background: var(--bg-alt); border: 1px solid var(--border);
+  border-radius: 8px; padding: 14px 16px;
+}
+.ring-head {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  margin-bottom: 8px;
+}
+.ring-head .kicker { margin-right: 6px; }
+.ring details {
+  margin-top: 10px; padding-top: 10px;
+  border-top: 1px dashed var(--border-strong);
+}
+.ring details summary {
+  cursor: pointer; font-size: 13px; color: var(--accent-d);
+  list-style: revert;
+}
+
+.hex-list {
+  margin: 0; padding: 0; list-style: none;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.hex-list li {
+  background: var(--code-bg); padding: 6px 10px;
+  border-radius: 4px; font-size: 12.5px;
+}
+
+/* ---------- Pager ---------- */
+.pager {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 0; font-size: 14px;
+}
+.pager span { color: var(--text-mute); }
+
+/* ---------- Lists / utilities ---------- */
+.bullet-list { color: var(--text-soft); padding-left: 22px; }
+.bullet-list li { margin: 6px 0; }
+
+/* ---------- Footer ---------- */
+footer {
+  background: var(--bg-alt); border-top: 1px solid var(--border);
+  padding: 28px 0 36px; font-size: 13px; color: var(--text-mute);
+}
+footer a { color: var(--text-soft); border-bottom-color: var(--border-strong); }
+footer a:hover { color: var(--accent-d); }
+
+@media (max-width: 720px) {
+  .topnav a { padding: 6px 10px; font-size: 13px; }
+  .page-head { align-items: flex-start; }
+  table.kv th { width: auto; padding-bottom: 2px; }
+  table.kv td { padding-bottom: 8px; }
+}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Search · Pricoin Explorer{% endblock %}
+{% block content %}
+
+<header class="page-head"><div><span class="kicker">Search</span><h1>No match for "{{ q }}"</h1></div></header>
+
+<section class="card-block">
+  <p class="mute">The search bar accepts:</p>
+  <ul class="bullet-list">
+    <li>A <strong>block height</strong> (e.g. <code>1</code>)</li>
+    <li>A <strong>block hash</strong> (64 hex chars)</li>
+    <li>A <strong>txid</strong> (64 hex chars)</li>
+    <li>A <strong>key image</strong> (66 hex chars — 33-byte compressed point)</li>
+  </ul>
+</section>
+
+{% endblock %}

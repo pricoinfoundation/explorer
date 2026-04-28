@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Transaction · Pricoin Explorer{% endblock %}
+{% block content %}
+
+<header class="page-head">
+  <div>
+    <span class="kicker">Transaction
+      {% if row %}
+        · v{{ row.version }}
+        {% if row.is_coinbase %}<span class="pill coinbase">coinbase</span>
+        {% elif row.version == 4 %}<span class="pill ct">CT</span>{% endif %}
+      {% elif in_mempool %}<span class="pill">mempool</span>{% endif %}
+    </span>
+    <h1 class="mono break">{{ tx.txid if tx else (row.txid if row) }}</h1>
+  </div>
+</header>
+
+<section class="card-block">
+  <table class="kv">
+    {% if row %}
+    <tr><th>Block</th><td><a href="{{ url_for('block', ident=row.block_height) }}">#{{ row.block_height }}</a> · position {{ row.block_position }}</td></tr>
+    {% elif in_mempool %}
+    <tr><th>Status</th><td>In mempool (not yet confirmed)</td></tr>
+    {% endif %}
+    {% if tx %}
+    <tr><th>Size / vsize</th><td>{{ tx.size | size }} · {{ tx.vsize or '—' }} vB</td></tr>
+    <tr><th>Locktime</th><td>{{ tx.locktime }}</td></tr>
+    {% endif %}
+    {% if row and row.is_coinbase %}
+    <tr><th>Subsidy + fees</th><td>{{ row.coinbase_amount | pric }}</td></tr>
+      {% if row.coinbase_message %}
+      <tr><th>Coinbase text</th><td class="mono break">{{ row.coinbase_message }}</td></tr>
+      {% endif %}
+    {% elif row and row.version == 4 %}
+    <tr><th>Transparent fee</th><td>{{ row.transparent_fee | pric }}</td></tr>
+    {% endif %}
+  </table>
+</section>
+
+{# ---------- Coinbase / transparent details ---------- #}
+{% if tx and tx.version != 4 %}
+<section class="card-block">
+  <h2>Outputs</h2>
+  <table class="data">
+    <thead><tr><th>#</th><th>Value</th><th>Address / script</th></tr></thead>
+    <tbody>
+      {% for o in tx.vout %}
+      <tr>
+        <td>{{ o.n }}</td>
+        <td>{{ o.value }} PRIC</td>
+        <td class="mono break">
+          {{ o.scriptPubKey.address or o.scriptPubKey.asm or o.scriptPubKey.hex | short(20) }}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+{# ---------- v4 confidential bundle ---------- #}
+{% if tx and tx.version == 4 and tx.ct_bundle %}
+{% set bundle = tx.ct_bundle %}
+
+<section class="card-block">
+  <div class="card-header">
+    <h2>Ring inputs ({{ bundle.ring_inputs|length }})</h2>
+    <span class="mute">CLSAG signatures · double-spend prevented via key images</span>
+  </div>
+  {% if bundle.ring_inputs %}
+  <div class="rings">
+    {% for ri in bundle.ring_inputs %}
+    <div class="ring">
+      <div class="ring-head">
+        <span class="kicker">Input #{{ loop.index0 }}</span>
+        <span class="mono small">KI · <a href="{{ url_for('key_image', ki=ri.key_image) }}">{{ ri.key_image | short(14) }}</a></span>
+        <span class="pill ring-size">ring {{ ri.ring_size }}</span>
+      </div>
+      <table class="kv compact">
+        <tr><th>Pseudo commitment</th><td class="mono break">{{ ri.pseudo_commitment }}</td></tr>
+        {% if ri.commitment_image and ri.commitment_image != ('00' * 33) %}
+        <tr><th>Commitment image</th><td class="mono break">{{ ri.commitment_image }}</td></tr>
+        {% endif %}
+      </table>
+      <details>
+        <summary>{{ ri.ring|length }} ring members</summary>
+        <table class="data compact">
+          <thead><tr><th>txid</th><th>vout</th></tr></thead>
+          <tbody>
+            {% for m in ri.ring %}
+            <tr>
+              <td class="mono"><a href="{{ url_for('tx', txid=m.txid) }}">{{ m.txid | short(10) }}</a></td>
+              <td>{{ m.vout }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </details>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="mute">No ring inputs (transparent funding into CT outputs).</p>
+  {% endif %}
+</section>
+
+{% if bundle.input_commitments %}
+<section class="card-block">
+  <h2>Direct input commitments ({{ bundle.input_commitments|length }})</h2>
+  <p class="mute">Transparent prevouts whose Pedersen commitment is recomputed from <code>(value · H, 0 · G)</code>.</p>
+  <ul class="hex-list">
+    {% for c in bundle.input_commitments %}<li class="mono break">{{ c }}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="card-block">
+  <h2>Confidential outputs ({{ bundle.outputs|length }})</h2>
+  <p class="mute">Amounts are Pedersen commitments. Recipients are one-time stealth pubkeys (no on-chain "address").</p>
+  <table class="data">
+    <thead>
+      <tr><th>#</th><th>One-time pubkey</th><th>Commitment</th><th>Rangeproof</th></tr>
+    </thead>
+    <tbody>
+      {% for o in bundle.outputs %}
+      <tr>
+        <td>{{ o.n }}</td>
+        <td class="mono break">{{ o.one_time_pubkey | short(20) }}</td>
+        <td class="mono break">{{ o.commitment | short(20) }}</td>
+        <td>{{ o.rangeproof_size }} B</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+{% if not tx %}
+<section class="card-block">
+  <p class="mute">Stored summary only. Live RPC unavailable for full bundle details.</p>
+  {% if outputs %}
+  <h2>Outputs ({{ outputs|length }})</h2>
+  <table class="data">
+    <thead><tr><th>#</th><th>One-time pubkey / addr</th><th>Commitment / value</th></tr></thead>
+    <tbody>
+      {% for o in outputs %}
+      <tr>
+        <td>{{ o.out_index }}</td>
+        <td class="mono break">{{ (o.one_time_pub or o.script_addr or '—') | short(20) }}</td>
+        <td class="mono break">{% if o.is_v4 %}{{ o.commitment | short(20) }}{% else %}{{ o.value | pric }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endif %}
+
+{% endblock %}

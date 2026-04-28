@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Block {{ block.height }} · Pricoin Explorer{% endblock %}
+{% block content %}
+
+<header class="page-head">
+  <div>
+    <span class="kicker">Block</span>
+    <h1>#{{ block.height }}</h1>
+  </div>
+  <nav class="page-nav">
+    {% if prev %}<a href="{{ url_for('block', ident=prev.height) }}">← prev</a>{% endif %}
+    {% if next %}<a href="{{ url_for('block', ident=next.height) }}">next →</a>{% endif %}
+  </nav>
+</header>
+
+<section class="card-block">
+  <table class="kv">
+    <tr><th>Hash</th><td class="mono">{{ block.hash }}</td></tr>
+    {% if block.prev_hash %}
+    <tr><th>Previous</th><td class="mono"><a href="{{ url_for('block', ident=block.prev_hash) }}">{{ block.prev_hash }}</a></td></tr>
+    {% endif %}
+    <tr><th>Merkle root</th><td class="mono">{{ block.merkle_root }}</td></tr>
+    <tr><th>Time</th><td>{{ block.time | time }} <span class="mute">({{ block.time | age }})</span></td></tr>
+    <tr><th>Difficulty</th><td>{{ block.difficulty | difficulty }}</td></tr>
+    <tr><th>nBits</th><td class="mono">0x{{ block.n_bits }}</td></tr>
+    <tr><th>Nonce</th><td>{{ block.nonce }}</td></tr>
+    <tr><th>Version</th><td>{{ block.version }}</td></tr>
+    <tr><th>Size / weight</th><td>{{ block.size | size }} · {{ block.weight or '—' }} WU</td></tr>
+    <tr><th>Transactions</th><td>{{ block.tx_count }}</td></tr>
+    {% if block.chainwork %}
+    <tr><th>Chain work</th><td class="mono">{{ block.chainwork }}</td></tr>
+    {% endif %}
+  </table>
+</section>
+
+<section class="card-block">
+  <h2>Transactions ({{ txs|length }})</h2>
+  <table class="data">
+    <thead>
+      <tr>
+        <th>#</th><th>txid</th><th>v</th><th>Type</th>
+        <th>Inputs</th><th>Outputs</th><th>Ring</th><th>Fee</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in txs %}
+      <tr>
+        <td>{{ t.block_position }}</td>
+        <td class="mono"><a href="{{ url_for('tx', txid=t.txid) }}">{{ t.txid | short(10) }}</a></td>
+        <td>{{ t.version }}</td>
+        <td>
+          {% if t.is_coinbase %}<span class="pill coinbase">coinbase</span>
+          {% elif t.version == 4 %}<span class="pill ct">CT</span>
+          {% else %}<span class="pill">tx</span>
+          {% endif %}
+        </td>
+        <td>{{ t.n_inputs }}</td>
+        <td>{{ t.n_outputs }}</td>
+        <td>{{ t.ring_size or '—' }}</td>
+        <td>
+          {% if t.is_coinbase %}{{ t.coinbase_amount | pric }}
+          {% elif t.transparent_fee is not none %}{{ t.transparent_fee | pric }}
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% endblock %}

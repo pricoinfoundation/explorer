@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Pricoin Explorer{% endblock %}</title>
+<link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32.png') }}">
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon-16.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="{{ url_for('home') }}">
+      <img src="{{ url_for('static', filename='pricoinlogo-64.png') }}"
+           alt="" width="32" height="32" class="brand-mark">
+      <span>Pricoin Explorer</span>
+    </a>
+    <nav class="topnav">
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('blocks') }}">Blocks</a>
+      <a href="{{ url_for('stats') }}">Stats</a>
+    </nav>
+  </div>
+  <div class="container">
+    <form class="searchbar" action="{{ url_for('search') }}" method="get" role="search">
+      <input type="search" name="q" autocomplete="off" spellcheck="false"
+             placeholder="Block height · block hash · txid · key image"
+             value="{{ request.args.get('q','') }}">
+      <button type="submit">Search</button>
+    </form>
+  </div>
+</header>
+
+<main class="container">
+{% block content %}{% endblock %}
+</main>
+
+<footer>
+  <div class="container">
+    <div>Pricoin Explorer · privacy-mandatory chain · <a href="https://pricoin.org">pricoin.org</a></div>
+    <div class="mute">Toy/educational fork of Bitcoin Core. Confidential amounts, stealth addresses, ring signatures.</div>
+  </div>
+</footer>
+</body>
+</html>

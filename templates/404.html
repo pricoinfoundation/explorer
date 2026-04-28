@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Not found · Pricoin Explorer{% endblock %}
+{% block content %}
+
+<header class="page-head"><div><span class="kicker">404</span><h1>Not found</h1></div></header>
+
+<section class="card-block">
+  <p>That block, transaction, or key image isn't in the index.</p>
+  <p class="mute">If you just broadcast a transaction, give the indexer a few seconds to catch up.</p>
+  <p><a href="{{ url_for('home') }}">← back to the latest blocks</a></p>
+</section>
+
+{% endblock %}

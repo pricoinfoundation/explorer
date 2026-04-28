@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Pricoin Explorer{% endblock %}
+{% block content %}
+
+<section class="hero-mini">
+  <h1>Pricoin block explorer</h1>
+  <p class="lede">Live view of the privacy-mandatory chain. Amounts and recipients are hidden by design — what you see here is everything that's public.</p>
+</section>
+
+<section class="stats-row">
+  <div class="stat">
+    <div class="stat-num">{{ stats.tip_height if stats.tip_height is not none else '—' }}</div>
+    <div class="stat-label">Tip height</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">{{ stats.tip_difficulty | difficulty }}</div>
+    <div class="stat-label">Difficulty</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num small">{{ stats.tip_time | age }}</div>
+    <div class="stat-label">Last block</div>
+  </div>
+</section>
+
+<section class="card-block">
+  <div class="card-header">
+    <h2>Latest blocks</h2>
+    <a href="{{ url_for('blocks') }}" class="more">View all →</a>
+  </div>
+  {% if latest %}
+  <table class="data">
+    <thead>
+      <tr>
+        <th>Height</th><th>Time</th><th>Txs</th><th>Size</th>
+        <th>Hash</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in latest %}
+      <tr>
+        <td><a href="{{ url_for('block', ident=b.height) }}">{{ b.height }}</a></td>
+        <td><span title="{{ b.time | time }}">{{ b.time | age }}</span></td>
+        <td>{{ b.tx_count }}</td>
+        <td>{{ b.size | size }}</td>
+        <td class="mono">
+          <a href="{{ url_for('block', ident=b.hash) }}">{{ b.hash | short(10) }}</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="mute">No blocks indexed yet. Is <code>priexplorerd.py</code> running?</p>
+  {% endif %}
+</section>
+
+{% endblock %}
