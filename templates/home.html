@@ -20,6 +20,10 @@
     <div class="stat-num small">{{ stats.tip_time | age }}</div>
     <div class="stat-label">Last block</div>
   </div>
+  <div class="stat">
+    <div class="stat-num">{{ stats.circulation_sats | pric }}</div>
+    <div class="stat-label">Circulation <a href="/api/circulation" class="mute" title="Plain-text API endpoint">[API]</a></div>
+  </div>
 </section>
 
 <section class="card-block">

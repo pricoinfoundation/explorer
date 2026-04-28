@@ -200,6 +200,48 @@ def create_app(config_path: str | None = None) -> Flask:
                                v4_outputs=v4_outputs, ring_dist=ring_dist,
                                v4_count=v4_count, coinbase_count=coinbase_count)
 
+    @app.route("/api/circulation")
+    def api_circulation():
+        from flask import Response
+        conn = get_db()
+        sats = _circulation_sats(db.tip_height(conn))
+        return Response(f"{sats / 100_000_000:.8f}", mimetype="text/plain")
+
+    @app.route("/api/height")
+    def api_height():
+        from flask import Response
+        conn = get_db()
+        h = db.tip_height(conn)
+        return Response(str(h if h is not None else 0), mimetype="text/plain")
+
+    @app.route("/api/blocktime")
+    def api_blocktime():
+        from flask import Response
+        conn = get_db()
+        h = db.tip_height(conn)
+        b = db.block_at(conn, h) if h is not None else None
+        return Response(str(b["time"] if b else 0), mimetype="text/plain")
+
+    @app.route("/api/supply.json")
+    def api_supply_json():
+        import time as _time
+        from flask import jsonify
+        conn = get_db()
+        h = db.tip_height(conn)
+        b = db.block_at(conn, h) if h is not None else None
+        sats = _circulation_sats(h)
+        bt = b["time"] if b else None
+        return jsonify({
+            "ticker": "PRIC",
+            "height": h,
+            "block_time": bt,
+            "block_age_seconds": (int(_time.time()) - bt) if bt else None,
+            "circulating_supply": sats / 100_000_000,
+            "circulating_supply_sats": sats,
+            "max_supply": PRICOIN_MAX_SUPPLY_SATS / 100_000_000,
+            "max_supply_sats": PRICOIN_MAX_SUPPLY_SATS,
+        })
+
     @app.errorhandler(404)
     def not_found(_e):
         return render_template("404.html"), 404
@@ -209,12 +251,40 @@ def create_app(config_path: str | None = None) -> Flask:
 
 # ---------- helpers ----------
 
+PRICOIN_HALVING_INTERVAL = 840000
+PRICOIN_INITIAL_SUBSIDY_SATS = 50 * 100_000_000
+
+
+PRICOIN_MAX_SUPPLY_SATS = sum(
+    (PRICOIN_INITIAL_SUBSIDY_SATS >> i) * PRICOIN_HALVING_INTERVAL
+    for i in range(64) if (PRICOIN_INITIAL_SUBSIDY_SATS >> i) > 0)
+
+
+def _circulation_sats(tip_height):
+    """Total emitted subsidy through tip_height (inclusive).
+    Coinbase is transparent on Pricoin so this is the entire
+    circulating supply. Deterministic from height; matches
+    consensus GetBlockSubsidy exactly."""
+    if tip_height is None or tip_height < 0:
+        return 0
+    total = 0
+    h = 0
+    subsidy = PRICOIN_INITIAL_SUBSIDY_SATS
+    while subsidy > 0 and h <= tip_height:
+        epoch_end = min(h + PRICOIN_HALVING_INTERVAL - 1, tip_height)
+        total += subsidy * (epoch_end - h + 1)
+        h = epoch_end + 1
+        subsidy //= 2
+    return total
+
+
 def _stats(conn) -> dict[str, Any]:
     tip = db.tip_height(conn)
     tip_block = db.block_at(conn, tip) if tip is not None else None
     last_run = db.get_meta(conn, "last_run_unix")
     return {
         "tip_height": tip,
+        "circulation_sats": _circulation_sats(tip),
         "tip_hash": tip_block["hash"] if tip_block else None,
         "tip_time": tip_block["time"] if tip_block else None,
         "tip_difficulty": tip_block["difficulty"] if tip_block else None,

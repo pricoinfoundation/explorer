@@ -1,0 +1,4 @@
+.venv
+__pycache__
+pricoin_explorer.sqlite
+pricoin_explorer.sqlite-*

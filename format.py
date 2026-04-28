@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as _dt
+import time as _time
 
 
 def fmt_pric(sats: int | None) -> str:
@@ -13,14 +14,15 @@ def fmt_pric(sats: int | None) -> str:
 def fmt_time(unix: int | None) -> str:
     if unix is None:
         return "—"
-    dt = _dt.datetime.utcfromtimestamp(int(unix))
+    dt = _dt.datetime.fromtimestamp(int(unix), tz=_dt.timezone.utc)
     return dt.strftime("%Y-%m-%d %H:%M:%S UTC")
 
 
 def fmt_age(unix: int | None) -> str:
     if unix is None:
         return ""
-    delta = int(_dt.datetime.utcnow().timestamp()) - int(unix)
+    delta = int(_time.time()) - int(unix)
+    if delta < 0:     return "just now"
     if delta < 60:    return f"{delta}s ago"
     if delta < 3600:  return f"{delta // 60}m ago"
     if delta < 86400: return f"{delta // 3600}h ago"
