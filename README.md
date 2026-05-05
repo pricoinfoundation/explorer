@@ -1,6 +1,6 @@
 # Pricoin Explorer
 
-Block explorer for the privacy-mandatory [Pricoin](https://pricoin.org) chain.
+Block explorer for the privacy-mandatory [Pricoin](https://pricoin.io) chain.
 Two-process design: a small indexer (`priexplorerd.py`) walks new blocks from
 `pricoind` over JSON-RPC and writes them to SQLite; a Flask app (`app.py`)
 serves the website from that DB, falling through to live RPC for per-tx CT
